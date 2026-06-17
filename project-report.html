@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Animal Tracker Project Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 32px; color: #111; line-height: 1.6; }
+    h1,h2,h3,h4 { color: #1b1f3b; }
+    h1 { font-size: 2.3rem; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.7rem; margin-top: 1.8rem; }
+    h3 { font-size: 1.35rem; margin-top: 1.4rem; }
+    p { margin: 0.8rem 0; }
+    ul { margin: 0.8rem 0 0.8rem 1.2rem; }
+    li { margin: 0.35rem 0; }
+    code { background: #f5f7ff; padding: 0.15rem 0.35rem; border-radius: 4px; color: #181d3a; }
+    .section { margin-bottom: 1.4rem; }
+    .file-list { columns: 2; -webkit-columns: 2; column-gap: 2rem; }
+    .note { background: #eef4ff; border-left: 4px solid #7c3aed; padding: 0.9rem; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Animal Tracker Project Report</h1>
+  <p>This report describes the current React/Vite application, the project architecture, and where React hooks are used. It also details what each hook does in the project.</p>
+
+  <section class="section">
+    <h2>1. Project Overview</h2>
+    <ul>
+      <li>Framework: <strong>React</strong> with <strong>Vite</strong></li>
+      <li>Styling: plain CSS in <code>src/index.css</code> and <code>src/App.css</code></li>
+      <li>Routing: React Router v7 in <code>src/App.jsx</code></li>
+      <li>State persistence: Local application state, <code>localStorage</code>, <code>sessionStorage</code>, and Firestore via a custom hook</li>
+      <li>Source files are already <strong>.jsx</strong></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>2. Main Files and Responsibilities</h2>
+    <ul>
+      <li><code>src/App.jsx</code> — app routing, authentication gating, and top-level context provider.</li>
+      <li><code>src/contexts/AppContext.jsx</code> — global state provider and <code>useApp</code> context hook.</li>
+      <li><code>src/hooks/useFirestoreCollection.js</code> — custom Firebase/Firestore sync hook.</li>
+      <li><code>src/Components/AnimalTracker.jsx</code> — CRUD dashboard list, filters, and form panel.</li>
+      <li><code>src/Components/AnimalCard.jsx</code> — individual animal card UI.</li>
+      <li><code>src/Components/AnimalForm.jsx</code> — add/edit animal form with validation.</li>
+      <li><code>src/Components/AnimalDetailPage.jsx</code> — animal detail display page.</li>
+      <li><code>src/Components/AnimalEditPage.jsx</code> — routed edit/new animal page.</li>
+      <li><code>src/Components/AuthPage.jsx</code> — login/signup switch page.
+      </li>
+      <li><code>src/Components/LoginForm.jsx</code> and <code>src/Components/SignupForm.jsx</code> — login and signup forms.</li>
+      <li><code>src/Components/ProfilePage.jsx</code> — user profile update page.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>3. React Hook Usage</h2>
+    <p>The project uses the following React hooks:</p>
+    <ul>
+      <li><code>useState</code></li>
+      <li><code>useEffect</code></li>
+      <li><code>useMemo</code></li>
+      <li><code>useCallback</code></li>
+      <li><code>useContext</code> via <code>useApp</code></li>
+      <li>React Router hooks: <code>useParams</code>, <code>useNavigate</code>, <code>useLocation</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>4. Hook-by-File Details</h2>
+    <h3>4.1 <code>src/contexts/AppContext.jsx</code></h3>
+    <ul>
+      <li><code>useState(loadUser)</code>, <code>useState(loadAccounts)</code>, <code>useState(loadLang)</code>, <code>useState(loadTheme)</code>
+        — initializes application state from storage and defaults.</li>
+      <li><code>useEffect(() =&gt; { localStorage.setItem(THEME_KEY, theme); ... }, [theme])</code>
+        — saves the current theme to localStorage and updates <code>data-theme</code> on the document.</li>
+      <li><code>useEffect(() =&gt; { localStorage.setItem(LANG_KEY, language) }, [language])</code>
+        — persists selected language to localStorage.</li>
+      <li><code>useEffect(() =&gt; { ... }, [user])</code>
+        — stores authenticated user in either localStorage or sessionStorage depending on the "remember me" setting.</li>
+      <li><code>useEffect(() =&gt; { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)) }, [accounts])</code>
+        — keeps registered accounts persisted in localStorage.</li>
+      <li><code>useContext(AppContext)</code> in <code>useApp()</code>
+        — provides a shared global context for all app components.</li>
+      <li><code>useFirestoreCollection('animals', docId, loadAnimals)</code>
+        — connects the app to Firestore and returns <code>animals</code>, <code>save</code>, <code>remove</code>, and <code>reset</code>.</li>
+    </ul>
+
+    <h3>4.2 <code>src/hooks/useFirestoreCollection.js</code></h3>
+    <ul>
+      <li><code>useState</code> for <code>data</code>, <code>loading</code>, and <code>error</code>
+        — tracks Firestore sync state.</li>
+      <li><code>useEffect(() =&gt; { ... }, [collectionName, docId])</code>
+        — subscribes to the Firestore document and updates state when data changes.
+        It also initializes the Firestore document with fallback data if missing.</li>
+      <li><code>useCallback</code> for <code>save</code>, <code>remove</code>, and <code>reset</code>
+        — memoizes the functions that update Firestore and local state.</li>
+    </ul>
+
+    <h3>4.3 <code>src/Components/AnimalTracker.jsx</code></h3>
+    <ul>
+      <li><code>useState</code> stores:<ul>
+          <li>search query</li>
+          <li>species filter</li>
+          <li>health status filter</li>
+          <li>selected animal in the form</li>
+          <li>animal status filter</li>
+        </ul>
+      </li>
+      <li><code>useMemo(() =&gt; filteredAnimals, [animals, search, speciesFilter, statusFilter, animalStatusFilter])</code>
+        — builds the filtered list of animals efficiently when the inputs change.</li>
+      <li><code>useMemo(() =&gt; counts, [animals])</code>
+        — computes dashboard totals and summary counts only when animal data changes.</li>
+    </ul>
+
+    <h3>4.4 <code>src/Components/AnimalForm.jsx</code></h3>
+    <ul>
+      <li><code>useState</code> for <code>form</code>, <code>errors</code>, and <code>touched</code>
+        — manages the add/edit animal form state and validation state.</li>
+      <li><code>useEffect(() =&gt; { ... }, [animal])</code>
+        — loads the selected animal into the form when the parent passes a different animal prop.</li>
+    </ul>
+
+    <h3>4.5 <code>src/Components/ProfilePage.jsx</code></h3>
+    <ul>
+      <li><code>useState</code> for <code>name</code>, <code>currentPassword</code>, <code>newPassword</code>, <code>confirmPassword</code>, <code>message</code>, and <code>error</code>
+        — handles the profile edit form state.</li>
+      <li><code>useEffect(() =&gt; { setName(user?.name || '') }, [user?.name])</code>
+        — keeps the name input synchronized when the logged-in user's name changes.</li>
+    </ul>
+
+    <h3>4.6 <code>src/Components/AuthPage.jsx</code></h3>
+    <ul>
+      <li><code>useState('login')</code>
+        — toggles between login and signup views.</li>
+    </ul>
+
+    <h3>4.7 <code>src/Components/LoginForm.jsx</code></h3>
+    <ul>
+      <li><code>useState</code> for email, password, remember checkbox, and error message.</li>
+    </ul>
+
+    <h3>4.8 <code>src/Components/SignupForm.jsx</code></h3>
+    <ul>
+      <li><code>useState</code> for name, email, password, confirm password, and error message.</li>
+    </ul>
+
+    <h3>4.9 <code>src/Components/Layout.jsx</code></h3>
+    <ul>
+      <li><code>useLocation()</code>
+        — checks the current route to apply active styling in the navigation.</li>
+    </ul>
+
+    <h3>4.10 <code>src/Components/AnimalEditPage.jsx</code></h3>
+    <ul>
+      <li><code>useParams()</code>
+        — reads the animal <code>id</code> from the URL.</li>
+      <li><code>useNavigate()</code>
+        — redirects after saving or canceling.</li>
+    </ul>
+
+    <h3>4.11 <code>src/Components/AnimalDetailPage.jsx</code></h3>
+    <ul>
+      <li><code>useParams()</code>
+        — reads the animal <code>id</code> from the URL.</li>
+      <li><code>useNavigate()</code>
+        — returns to the dashboard after actions.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>5. What Each Hook Does in the Project</h2>
+    <p><strong><code>useState</code></strong> is used throughout the project for local component state, including form inputs, filter values, page view state, and theme/language/session tracking.</p>
+    <p><strong><code>useEffect</code></strong> is used for side effects:</p>
+    <ul>
+      <li>persisting theme, language, accounts, and logged user state</li>
+      <li>syncing the edit form with a selected animal</li>
+      <li>keeping profile form fields in sync with the current user</li>
+      <li>subscribing to Firestore realtime updates</li>
+    </ul>
+    <p><strong><code>useMemo</code></strong> in <code>AnimalTracker</code> prevents recomputing filtered animal lists and summary counts on every render unless inputs change.</p>
+    <p><strong><code>useCallback</code></strong> in <code>useFirestoreCollection</code> memoizes data modification functions to keep them stable across renders.</p>
+    <p><strong><code>useContext</code></strong> via <code>useApp</code> provides a shared application context with state and actions to all components.</p>
+    <p><strong>React Router hooks</strong> are used for routing logic:</p>
+    <ul>
+      <li><code>useParams</code> reads route parameters like animal <code>id</code>.</li>
+      <li><code>useNavigate</code> performs programmatic navigation after save/cancel actions.</li>
+      <li><code>useLocation</code> reads the current route for active navigation styling.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>6. Notes</h2>
+    <div class="note">
+      <p><strong>Important:</strong> This project does not use TypeScript or Tailwind CSS. It relies on React, React Router, Firestore, and plain CSS for styling.</p>
+    </div>
+  </section>
+</body>
+</html>
